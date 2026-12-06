@@ -1,14 +1,13 @@
-const appError = require ('../utils/appError')
-const httpStatusText = require ('../utils/httpStatusText')
-//high order funciton is used if dynamic inputs pass 
-module.exports = (...roles) =>{
-     const check = (req,res ,next ) =>{
-        const role = req.currentUser.role ;
-        if (!roles.includes(role)){
-            next(appError.create(`YOUR ROLE : ${role} IS NOT AUTHORIZED TO DO THIS ACTION` , 401 ,httpStatusText.FAIL))
+const appError = require('../utils/appError');
+const httpStatusText = require('../utils/httpStatusText');
+
+// Higher-order middleware: allowedTo("ADMIN") only lets the listed roles through.
+module.exports = (...roles) => {
+    return (req, res, next) => {
+        const role = req.currentUser.role;
+        if (!roles.includes(role)) {
+            return next(appError.create(`Role ${role} is not allowed to perform this action`, 403, httpStatusText.FAIL));
         }
         next();
-    }
-
-   return check;
-}
+    };
+};

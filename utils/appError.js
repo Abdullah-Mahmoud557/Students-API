@@ -1,14 +1,14 @@
 class AppError extends Error {
-    constructor(){
-        super();
-    }
-
-    create(message, statusCode, statusText) {
-        this.message = message;
+    constructor(message, statusCode, statusText) {
+        super(message);
         this.statusCode = statusCode;
         this.statusText = statusText;
-        return this;
     }
 }
 
-module.exports = new AppError();
+// Each call returns a NEW error object, so concurrent requests never share state.
+module.exports = {
+    create(message, statusCode, statusText) {
+        return new AppError(message, statusCode, statusText);
+    }
+};

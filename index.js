@@ -1,45 +1,15 @@
-require('dotenv').config() ; 
-const express = require("express") ;
-const cors = require('cors')
+require('dotenv').config();
+const mongoose = require('mongoose');
+const app = require('./app');
 
-const httpStatusText = require('./utils/httpStatusText');
-const mongoose = require("mongoose") ;
+const PORT = process.env.PORT || 4000;
 
-const app = express() ; 
-
-const url = process.env.MONGO_URL ;
-
-
-mongoose.connect(url) .then(()=>{
-    console.log("mongodb server started") ;
-})
-
-app.use(cors() ) 
-app.use(express.json() ) 
-
-
-const studentRoute = require ('./routes/students.route');
-const userRoute = require ('./routes/users.route.js');
-app.use('/api/student',studentRoute) ;
-app.use('/api/user', userRoute);
-
-
-//default error handler
-app.use((error, req, res, next) => {
-      return res.status(error.statusCode||500).json({
-        status: error.statusText||"fail",
-        data: error.message
+mongoose.connect(process.env.MONGO_URL)
+    .then(() => {
+        console.log('Connected to MongoDB');
+        app.listen(PORT, () => console.log(`Listening on port ${PORT}`));
+    })
+    .catch((err) => {
+        console.error('Could not connect to MongoDB:', err.message);
+        process.exit(1);
     });
-});
-
-//route not found 404 error handler
-app.use((req, res) => {
-    return res.status(404).json({
-        status: httpStatusText.FAIL,
-        data: "resource not found"
-    });
-});
-
-app.listen(process.env.PORT,()=> {
-    console.log(`listening on port : ${process.env.PORT}`)
-})
